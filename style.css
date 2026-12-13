@@ -1,6 +1,6 @@
 
 body {
-    background-image: url("background/background-1.jpg");
+    background-image: url("background/background-2.jpg");
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -64,4 +64,31 @@ p {
     width: 85%;
     height: 85%;
     object-fit: contain;
+}
+
+.game-category {
+    width: 420px;
+    max-width: 85%;
+    margin: 20px auto;
+    padding: 25px;
+    background: rgba(15, 15, 35, 0.85);
+    border: 3px solid #ffcb05;
+    border-radius: 20px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+}
+
+.game-category h2 {
+    color: #ffcb05;
+    font-size: 30px;
+    margin: 5px 0 15px;
+    text-shadow: 2px 2px 5px black;
+}
+
+.game-category button {
+    width: 90%;
+    max-width: 320px;
 }
