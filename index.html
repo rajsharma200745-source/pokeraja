@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -7,18 +8,39 @@
 </head>
 <body>
     
-    <img src="logo/Poke Raja Royal Poké Ball Logo.png"
+    <img src="logo/logo.png"
          alt="PokeRaja Logo" width="280">
 
     <p>How well do you know Pokémon?</p>
+
     <div class="game-category">
         <h2>SILHOUETTE</h2>
-        <button onclick="window.location.href='game.html'">
+
+        <button onclick="playClickAndGo('game.html')">
             UNLIMITED MODE
         </button>
-        <button onclick="window.location.href='score.html'">
+
+        <button onclick="playClickAndGo('score.html')">
             SCORE MODE
         </button>
+
     </div>
+
+    <script>
+        const clickSound = new Audio("sounds/click.wav");
+
+        function playClickAndGo(page) {
+            clickSound.currentTime = 0;
+
+            clickSound.play().then(() => {
+                setTimeout(() => {
+                    window.location.href = page;
+                }, 150);
+            }).catch(() => {
+                window.location.href = page;
+            });
+        }
+    </script>
+
 </body>
 </html>
