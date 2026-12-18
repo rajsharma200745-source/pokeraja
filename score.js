@@ -1,3 +1,11 @@
+const correctSound = new Audio("sounds/correct.wav");
+const wrongSound = new Audio("sounds/wrong.wav");
+
+function playSound(sound) {
+    sound.currentTime = 0;
+    sound.play();
+}
+
 
 const pokemon = [
     "Bulbasaur", "Ivysaur", "Venusaur", "Charmander",
@@ -41,25 +49,17 @@ const pokemon = [
     "Mew"
 ];
 
-// Sounds
-const correctSound = new Audio("sounds/correct.wav");
-const wrongSound = new Audio("sounds/wrong.wav");
-const victorySound = new Audio("sounds/vistory.wav");
-const loseSound = new Audio("sounds/lose.wav");
 
-function playSound(sound) {
-    sound.currentTime = 0;
-    sound.play().catch(() => {});
-}
+console.log("PokeRaja database loaded!");
+console.log("Total Pokémon:", pokemon.length);
 
 // Game variables
 let selectedPokemon;
 let pokemonNumber;
 
-let currentQuestion = 1;
-let totalScore = 0;
+let hearts = 3;
+let correctGuesses = 0;
 let answered = false;
-
 let timerValue = 10;
 let timerInterval;
 
@@ -77,20 +77,24 @@ function loadImageWithFallback(image, path) {
             image.src = path + "." + extensions[index];
         } else {
             image.onerror = null;
-            image.style.display = "none";
             console.log("Image not found:", path);
         }
     };
 
-    image.style.display = "block";
     image.src = path + "." + extensions[index];
 }
 
-// Start the 10-second timer
+// Update hearts
+function updateHearts() {
+    document.getElementById("hearts").innerText =
+        "❤️ ".repeat(hearts);
+}
+
+// Start timer
 function startTimer() {
     clearInterval(timerInterval);
 
-    timerValue = 10;
+    timerValue = 20;
 
     document.getElementById("timer").innerText =
         "Time: " + timerValue + "s";
@@ -103,14 +107,18 @@ function startTimer() {
 
         if (timerValue <= 0) {
             clearInterval(timerInterval);
-            handleScoreAnswer(false, true);
+            handleWrongAnswer(true);
         }
 
     }, 1000);
 }
 
-// Load a Pokémon
+// Load a new Pokémon
 function loadPokemon() {
+    if (remainingPokemon.length === 0) {
+        remainingPokemon = [...pokemon];
+    }
+
     let randomIndex = Math.floor(
         Math.random() * remainingPokemon.length
     );
@@ -131,41 +139,57 @@ function loadPokemon() {
     );
 
     document.getElementById("guessInput").value = "";
+    document.getElementById("feedback").innerText = "";
+
     document.getElementById("guessInput").disabled = false;
     document.getElementById("submitButton").disabled = false;
-
-    document.getElementById("feedback").innerText = "";
 
     answered = false;
 
     startTimer();
+    setTimeout(() => {
+    document.getElementById("guessInput").focus();
+}, 100);
 }
 
-// Check the player's guess
-function checkScoreGuess() {
+// Check answer
+function checkGuess() {
     if (answered) return;
 
     let guess = document.getElementById("guessInput")
         .value.trim();
 
     if (guess.toLowerCase() === selectedPokemon.toLowerCase()) {
-        totalScore++;
+        correctGuesses++;
 
         playSound(correctSound);
 
-        handleScoreAnswer(true);
-    } else {
-        handleScoreAnswer(false);
-    }
+        showAnswerPopup(true);
 
-    document.getElementById("score").innerText =
-        "Score: " + totalScore;
+    } else {
+        handleWrongAnswer(false);
+    }
 }
 
-// Handle correct, wrong or timed-out answers
-function handleScoreAnswer(isCorrect, timedOut = false) {
+// Wrong answer or timeout
+function handleWrongAnswer(timedOut) {
     if (answered) return;
 
+    answered = true;
+
+    clearInterval(timerInterval);
+
+    hearts--;
+
+    updateHearts();
+
+    playSound(wrongSound);
+
+    showAnswerPopup(false, timedOut);
+}
+
+// Show answer popup
+function showAnswerPopup(isCorrect, timedOut = false) {
     answered = true;
 
     clearInterval(timerInterval);
@@ -173,21 +197,12 @@ function handleScoreAnswer(isCorrect, timedOut = false) {
     document.getElementById("guessInput").disabled = true;
     document.getElementById("submitButton").disabled = true;
 
-    if (!isCorrect) {
-        playSound(wrongSound);
-    }
-
-    showAnswerPopup(isCorrect, timedOut);
-}
-
-// Show the answer popup
-function showAnswerPopup(isCorrect, timedOut = false) {
     if (isCorrect) {
         document.getElementById("popupTitle").innerText =
             "CORRECT!";
 
         document.getElementById("popupMessage").innerText =
-            "It's " + selectedPokemon + "! +1 point!";
+            "Correct! It's " + selectedPokemon + "!";
     } else {
         document.getElementById("popupTitle").innerText =
             timedOut ? "TIME'S UP!" : "WRONG ANSWER!";
@@ -198,94 +213,158 @@ function showAnswerPopup(isCorrect, timedOut = false) {
 
     let realImage = document.getElementById("realPokemonImage");
 
+    realImage.style.display = "block";
+
     loadImageWithFallback(
         realImage,
         "no-silhouette/real-" + pokemonNumber
     );
 
-    console.log("Real image path:", realImage.src);
+    document.getElementById("nextPokemonButton").innerText =
+        hearts <= 0 ? "SEE RESULTS" : "NEXT POKÉMON";
 
     document.getElementById("answerPopup").style.display =
         "flex";
 }
 
 // Next Pokémon button
-function nextScorePokemon() {
+function nextPokemon() {
     document.getElementById("answerPopup").style.display =
         "none";
 
-    if (currentQuestion === 10) {
-        showFinalScore();
+    if (hearts <= 0) {
+        showGameOver();
         return;
     }
-
-    currentQuestion++;
-
-    document.getElementById("progress").innerText =
-        "Question: " + currentQuestion + " / 10";
 
     loadPokemon();
 }
 
-// Show final score
-function showFinalScore() {
+// Game Over
+function showGameOver() {
     clearInterval(timerInterval);
 
-    document.getElementById("timer").innerText = "";
+    document.getElementById("finalGuesses").innerText =
+        correctGuesses;
 
-    document.getElementById("resultTitle").innerText =
-        totalScore >= 6 ? "VICTORY!" : "GAME OVER!";
-
-    document.getElementById("finalScore").innerText =
-        totalScore + " / 10";
-
-    document.getElementById("resultMessage").innerText =
-        totalScore >= 6
-            ? "Amazing! You won PokeRaja Score Mode!"
-            : "Good try! Better luck next time!";
-
-    document.getElementById("scoreResultPopup").style.display =
+    document.getElementById("gameOverPopup").style.display =
         "flex";
-
-    if (totalScore >= 6) {
-        playSound(victorySound);
-    } else {
-        playSound(loseSound);
-    }
 }
 
-// Restart Score Mode
-function restartScoreGame() {
+// Restart game
+function restartGame() {
     clearInterval(timerInterval);
 
-    currentQuestion = 1;
-    totalScore = 0;
+    hearts = 3;
+    correctGuesses = 0;
     answered = false;
 
     remainingPokemon = [...pokemon];
 
-    document.getElementById("score").innerText = "Score: 0";
+    updateHearts();
 
-    document.getElementById("progress").innerText =
-        "Question: 1 / 10";
+    document.getElementById("gameOverPopup").style.display =
+        "none";
 
     document.getElementById("answerPopup").style.display =
         "none";
 
-    document.getElementById("scoreResultPopup").style.display =
-        "none";
-
-    document.getElementById("pokemonImage").style.display =
-        "block";
-
-    document.getElementById("guessInput").disabled = false;
-    document.getElementById("submitButton").disabled = false;
-
     loadPokemon();
 }
 
-// Start the game
+// Start game
+updateHearts();
 loadPokemon();
-console.log("PokeRaja Score Mode loaded!");
+
+console.log("PokeRaja Unlimited Mode loaded!");
 
 
+
+function spellingDistance(a, b) {
+    let matrix = [];
+
+    for (let i = 0; i <= a.length; i++) {
+        matrix[i] = [i];
+    }
+
+    for (let j = 0; j <= b.length; j++) {
+        matrix[0][j] = j;
+    }
+
+    for (let i = 1; i <= a.length; i++) {
+        for (let j = 1; j <= b.length; j++) {
+            let cost = a[i - 1] === b[j - 1] ? 0 : 1;
+
+            matrix[i][j] = Math.min(
+                matrix[i - 1][j] + 1,
+                matrix[i][j - 1] + 1,
+                matrix[i - 1][j - 1] + cost
+            );
+        }
+    }
+
+    return matrix[a.length][b.length];
+}
+
+function showSpellingHint() {
+    let guess = document.getElementById("guessInput")
+        .value.trim().toLowerCase();
+
+    let answer = selectedPokemon.toLowerCase();
+
+    let hint = document.getElementById("spellingHint");
+    let button = document.getElementById("hintButton");
+
+    if (
+        answered ||
+        guess.length < 3 ||
+        guess === answer ||
+        spellingDistance(guess, answer) > 2
+    ) {
+        hint.style.display = "none";
+        button.style.display = "none";
+        return;
+    }
+
+    document.getElementById("suggestedName").innerText =
+        selectedPokemon;
+
+    hint.style.display = "block";
+    button.style.display = "inline-block";
+}
+
+function useSpellingHint() {
+    document.getElementById("guessInput").value =
+        selectedPokemon;
+
+    document.getElementById("spellingHint").style.display = "none";
+    document.getElementById("hintButton").style.display = "none";
+
+    document.getElementById("guessInput").focus();
+}
+
+document.addEventListener("keydown", function(event) {
+    if (event.key !== "Enter") return;
+
+    const popup = document.getElementById("answerPopup");
+
+    if (popup.style.display === "flex") {
+        event.preventDefault();
+        document.getElementById("nextPokemonButton").click();
+        return;
+    }
+
+    const input = document.getElementById("guessInput");
+
+    if (document.activeElement === input) {
+        event.preventDefault();
+
+        const hintButton = document.getElementById("hintButton");
+
+        if (hintButton.style.display !== "none") {
+            useSpellingHint();
+        } else {
+            checkGuess();
+        }
+    }
+});
