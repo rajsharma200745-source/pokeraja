@@ -1,11 +1,3 @@
-const correctSound = new Audio("sounds/correct.wav");
-const wrongSound = new Audio("sounds/wrong.wav");
-
-function playSound(sound) {
-    sound.currentTime = 0;
-    sound.play();
-}
-
 
 const pokemon = [
     "Bulbasaur", "Ivysaur", "Venusaur", "Charmander",
@@ -49,17 +41,25 @@ const pokemon = [
     "Mew"
 ];
 
+// Sounds
+const correctSound = new Audio("sounds/correct.wav");
+const wrongSound = new Audio("sounds/wrong.wav");
+const victorySound = new Audio("sounds/vistory.wav");
+const loseSound = new Audio("sounds/lose.wav");
 
-console.log("PokeRaja database loaded!");
-console.log("Total Pokémon:", pokemon.length);
+function playSound(sound) {
+    sound.currentTime = 0;
+    sound.play().catch(() => {});
+}
 
 // Game variables
 let selectedPokemon;
 let pokemonNumber;
 
-let hearts = 3;
-let correctGuesses = 0;
+let currentQuestion = 1;
+let totalScore = 0;
 let answered = false;
+
 let timerValue = 10;
 let timerInterval;
 
@@ -77,20 +77,16 @@ function loadImageWithFallback(image, path) {
             image.src = path + "." + extensions[index];
         } else {
             image.onerror = null;
+            image.style.display = "none";
             console.log("Image not found:", path);
         }
     };
 
+    image.style.display = "block";
     image.src = path + "." + extensions[index];
 }
 
-// Update hearts
-function updateHearts() {
-    document.getElementById("hearts").innerText =
-        "❤️ ".repeat(hearts);
-}
-
-// Start timer
+// Start the 10-second timer
 function startTimer() {
     clearInterval(timerInterval);
 
@@ -107,18 +103,14 @@ function startTimer() {
 
         if (timerValue <= 0) {
             clearInterval(timerInterval);
-            handleWrongAnswer(true);
+            handleScoreAnswer(false, true);
         }
 
     }, 1000);
 }
 
-// Load a new Pokémon
+// Load a Pokémon
 function loadPokemon() {
-    if (remainingPokemon.length === 0) {
-        remainingPokemon = [...pokemon];
-    }
-
     let randomIndex = Math.floor(
         Math.random() * remainingPokemon.length
     );
@@ -139,10 +131,10 @@ function loadPokemon() {
     );
 
     document.getElementById("guessInput").value = "";
-    document.getElementById("feedback").innerText = "";
-
     document.getElementById("guessInput").disabled = false;
     document.getElementById("submitButton").disabled = false;
+
+    document.getElementById("feedback").innerText = "";
 
     answered = false;
 
@@ -152,44 +144,31 @@ function loadPokemon() {
 }, 100);
 }
 
-// Check answer
-function checkGuess() {
+// Check the player's guess
+function checkScoreGuess() {
     if (answered) return;
 
     let guess = document.getElementById("guessInput")
         .value.trim();
 
     if (guess.toLowerCase() === selectedPokemon.toLowerCase()) {
-        correctGuesses++;
+        totalScore++;
 
         playSound(correctSound);
 
-        showAnswerPopup(true);
-
+        handleScoreAnswer(true);
     } else {
-        handleWrongAnswer(false);
+        handleScoreAnswer(false);
     }
+
+    document.getElementById("score").innerText =
+        "Score: " + totalScore;
 }
 
-// Wrong answer or timeout
-function handleWrongAnswer(timedOut) {
+// Handle correct, wrong or timed-out answers
+function handleScoreAnswer(isCorrect, timedOut = false) {
     if (answered) return;
 
-    answered = true;
-
-    clearInterval(timerInterval);
-
-    hearts--;
-
-    updateHearts();
-
-    playSound(wrongSound);
-
-    showAnswerPopup(false, timedOut);
-}
-
-// Show answer popup
-function showAnswerPopup(isCorrect, timedOut = false) {
     answered = true;
 
     clearInterval(timerInterval);
@@ -197,12 +176,21 @@ function showAnswerPopup(isCorrect, timedOut = false) {
     document.getElementById("guessInput").disabled = true;
     document.getElementById("submitButton").disabled = true;
 
+    if (!isCorrect) {
+        playSound(wrongSound);
+    }
+
+    showAnswerPopup(isCorrect, timedOut);
+}
+
+// Show the answer popup
+function showAnswerPopup(isCorrect, timedOut = false) {
     if (isCorrect) {
         document.getElementById("popupTitle").innerText =
             "CORRECT!";
 
         document.getElementById("popupMessage").innerText =
-            "Correct! It's " + selectedPokemon + "!";
+            "It's " + selectedPokemon + "! +1 point!";
     } else {
         document.getElementById("popupTitle").innerText =
             timedOut ? "TIME'S UP!" : "WRONG ANSWER!";
@@ -213,70 +201,96 @@ function showAnswerPopup(isCorrect, timedOut = false) {
 
     let realImage = document.getElementById("realPokemonImage");
 
-    realImage.style.display = "block";
-
     loadImageWithFallback(
         realImage,
         "no-silhouette/real-" + pokemonNumber
     );
 
-    document.getElementById("nextPokemonButton").innerText =
-        hearts <= 0 ? "SEE RESULTS" : "NEXT POKÉMON";
+    console.log("Real image path:", realImage.src);
 
     document.getElementById("answerPopup").style.display =
         "flex";
 }
 
 // Next Pokémon button
-function nextPokemon() {
+function nextScorePokemon() {
     document.getElementById("answerPopup").style.display =
         "none";
 
-    if (hearts <= 0) {
-        showGameOver();
+    if (currentQuestion === 10) {
+        showFinalScore();
         return;
     }
+
+    currentQuestion++;
+
+    document.getElementById("progress").innerText =
+        "Question: " + currentQuestion + " / 10";
 
     loadPokemon();
 }
 
-// Game Over
-function showGameOver() {
+// Show final score
+function showFinalScore() {
     clearInterval(timerInterval);
 
-    document.getElementById("finalGuesses").innerText =
-        correctGuesses;
+    document.getElementById("timer").innerText = "";
 
-    document.getElementById("gameOverPopup").style.display =
+    document.getElementById("resultTitle").innerText =
+        totalScore >= 6 ? "VICTORY!" : "GAME OVER!";
+
+    document.getElementById("finalScore").innerText =
+        totalScore + " / 10";
+
+    document.getElementById("resultMessage").innerText =
+        totalScore >= 6
+            ? "Amazing! You won PokeRaja Score Mode!"
+            : "Good try! Better luck next time!";
+
+    document.getElementById("scoreResultPopup").style.display =
         "flex";
+
+    if (totalScore >= 6) {
+        playSound(victorySound);
+    } else {
+        playSound(loseSound);
+    }
 }
 
-// Restart game
-function restartGame() {
+// Restart Score Mode
+function restartScoreGame() {
     clearInterval(timerInterval);
 
-    hearts = 3;
-    correctGuesses = 0;
+    currentQuestion = 1;
+    totalScore = 0;
     answered = false;
 
     remainingPokemon = [...pokemon];
 
-    updateHearts();
+    document.getElementById("score").innerText = "Score: 0";
 
-    document.getElementById("gameOverPopup").style.display =
-        "none";
+    document.getElementById("progress").innerText =
+        "Question: 1 / 10";
 
     document.getElementById("answerPopup").style.display =
         "none";
 
+    document.getElementById("scoreResultPopup").style.display =
+        "none";
+
+    document.getElementById("pokemonImage").style.display =
+        "block";
+
+    document.getElementById("guessInput").disabled = false;
+    document.getElementById("submitButton").disabled = false;
+
     loadPokemon();
 }
 
-// Start game
-updateHearts();
+// Start the game
 loadPokemon();
 
-console.log("PokeRaja Unlimited Mode loaded!");
+console.log("PokeRaja Score Mode loaded!");
 
 
 
@@ -306,7 +320,7 @@ function spellingDistance(a, b) {
     return matrix[a.length][b.length];
 }
 
-function showSpellingHint() {
+function showScoreSpellingHint() {
     let guess = document.getElementById("guessInput")
         .value.trim().toLowerCase();
 
@@ -333,7 +347,7 @@ function showSpellingHint() {
     button.style.display = "inline-block";
 }
 
-function useSpellingHint() {
+function useScoreSpellingHint() {
     document.getElementById("guessInput").value =
         selectedPokemon;
 
@@ -362,9 +376,9 @@ document.addEventListener("keydown", function(event) {
         const hintButton = document.getElementById("hintButton");
 
         if (hintButton.style.display !== "none") {
-            useSpellingHint();
+            useScoreSpellingHint();
         } else {
-            checkGuess();
+            checkScoreGuess();
         }
     }
 });
