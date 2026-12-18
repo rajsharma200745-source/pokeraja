@@ -2,37 +2,62 @@
 <!DOCTYPE html>
 <html>
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PokeRaja - Score Mode</title>
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="score-page">
 
+<header class="game-header">
+    <a href="index.html" class="back-button">
+    <img src="logo/back.jpg" alt="Back">
+    </a>
     <h1>POKERAJA</h1>
-    <h2>SCORE MODE</h2>
-
-    <a href="index.html" class="back-button">←</a>
-
+</header>
+<div class="game-card">
     <p>Guess 10 Pokémon and get the highest score!</p>
 
     <!-- Timer -->
     <p id="timer">Time: 10s</p>
 
+   
+<div class="game-layout">
+
     <div class="pokemon-box">
         <img id="pokemonImage" alt="Mystery Pokémon">
     </div>
 
-    <input type="text" id="guessInput"
-           placeholder="Enter Pokémon name">
+    <div class="guess-section">
 
-    <button id="submitButton" onclick="checkScoreGuess()">
-        SUBMIT GUESS
-    </button>
+        <input type="text" id="guessInput"
+       placeholder="Enter Pokémon name"
+       oninput="showScoreSpellingHint()">
 
-    <p id="feedback"></p>
+        <p id="spellingHint" style="display:none;">
+            Are you trying to guess <span id="suggestedName"></span>?
+        </p>
 
+        <button id="hintButton" style="display:none;"
+                type="button" onclick="useScoreSpellingHint()">
+            USE SUGGESTION
+        </button>
+
+        <button id="submitButton" onclick="checkScoreGuess()">
+            SUBMIT GUESS
+        </button>
+
+        <p id="feedback"></p>
+
+<div class="score-info-box">
     <p id="progress">Question: 1 / 10</p>
-
     <p id="score">Score: 0</p>
+</div>
+
+</div>
+
+</div>
+</div>
 
     <!-- Answer Popup -->
     <div id="answerPopup" class="popup">
