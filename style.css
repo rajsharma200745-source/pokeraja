@@ -1,8 +1,8 @@
 
 body {
-    background-image: url("background/background-2.jpg");
+    background-image: url("background/background-3.jpg");
     background-size: cover;
-    background-position: center;
+    background-position: center center;
     background-repeat: no-repeat;
     background-attachment: fixed;
 
@@ -14,8 +14,13 @@ body {
     flex-direction: column;
     align-items: center;
 
-    gap: 15px;
-}
+    gap: 10px;
+    width: 100%;
+    min-height: 100vh;
+    margin: 0;
+    box-sizing: border-box;
+    padding: 0 12px 15px;
+    }
 
 button {
     background-color: #ffcb05;
@@ -63,12 +68,14 @@ p {
 .pokemon-box img {
     width: 85%;
     height: 85%;
+    max-width: 100%;
+    max-height: 100%;
     object-fit: contain;
 }
 
 .game-category {
     width: 420px;
-    max-width: 85%;
+    max-width: none;
     margin: 20px auto;
     padding: 25px;
     background: rgba(15, 15, 35, 0.85);
@@ -90,30 +97,39 @@ p {
 
 .game-category button {
     width: 90%;
-    max-width: 320px;
+    max-width: none;
 }
 
 .back-button {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 45px;
-    height: 45px;
-    background: gold;
+    width: 42px;
+    height: 42px;
+    background: linear-gradient(135deg, #ffd700, #ff9900);
     color: black;
     text-decoration: none;
     font-size: 28px;
     font-weight: bold;
-    border-radius: 50%;
-    position: absolute;
+    border-radius: 15px;
+    position: fixed;
     top: 15px;
     left: 15px;
+    z-index: 1000;
     transition: 0.3s;
+    box-shadow: 0 3px 12px rgba(255, 190, 0, 0.35);
+}
+
+.back-button img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 50%;
 }
 
 .back-button:hover {
+    transform: scale(1.08);
     background: orange;
-    transform: scale(1.1);
 }
 
 
@@ -126,7 +142,7 @@ p {
 /* TIMER */
 #timer {
     color: #ffcb05;
-    font-size: 25px;
+    font-size: clamp(18px, 4vw, 25px);
     font-weight: bold;
     margin: 0;
 }
@@ -220,8 +236,9 @@ p {
 /* MOBILE SUPPORT */
 @media (max-width: 480px) {
     .pokemon-box {
-        width: 280px;
-        height: 280px;
+        width: min(280px, 75vw);
+        aspect-ratio: 1 / 1;
+        height: auto;
     }
 
     .popup-content {
@@ -236,4 +253,417 @@ p {
     .game-over-buttons button {
         font-size: 12px;
     }
+}
+
+
+.game-header {
+    position: sticky;
+    top: 10px;
+    width: calc(100% - 30px);
+    margin: 10px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    background: rgba(0, 0, 0, 0.88);
+    padding: 12px 0;
+    border-radius: 25px;
+    box-sizing: border-box;
+    backdrop-filter: blur(10px);
+    border: 2px solid gold;
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+}
+
+.game-header h1 {
+    margin: 0;
+}
+
+#guessInput {
+    width: 85%;
+    max-width: 400px;
+    height: 55px;
+    font-size: 18px;
+    padding: 10px 15px;
+    box-sizing: border-box;
+    border-radius: 12px;
+}
+
+@media (max-width: 600px) {
+    body {
+        gap: 7px;
+        padding: 0 8px 10px;
+    }
+
+    h2 {
+        margin: 5px 0;
+        font-size: 21px;
+    }
+}
+
+@media (max-width: 600px) {
+    button {
+        padding: 11px 25px;
+        font-size: 17px;
+        max-width: 95%;
+    }
+}
+
+#progress,
+#score,
+#feedback {
+    margin: 3px 0;
+    font-size: 16px;
+}
+
+@media (max-width: 600px) {
+    #progress,
+    #score,
+    #feedback {
+        font-size: 14px;
+    }
+}
+
+
+/* DESKTOP GAME LAYOUT */
+
+.game-layout {
+    width: 100%;
+    max-width: 1100px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(20px, 4vw, 60px);
+    margin: 10px auto;
+}
+
+.game-layout .pokemon-box {
+    width: min(100%, 420px);
+    aspect-ratio: 1 / 1;
+    height: auto;
+    margin: 0 auto;
+}
+
+.guess-section {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
+
+.guess-section #guessInput {
+    width: 100%;
+    max-width: 420px;
+}
+
+.guess-section p {
+    margin: 5px 0;
+    text-align: center;
+}
+
+@media (max-width: 650px) {
+    .game-layout {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .game-layout .pokemon-box {
+        width: min(280px, 75vw);
+    }
+}
+
+
+/* =========================
+   POKERAJA HOMEPAGE DESIGN
+========================= */
+
+body.home-page {
+    min-height: 100vh;
+    justify-content: center;
+    padding: 20px;
+    gap: 0;
+    box-sizing: border-box;
+}
+
+.home-container {
+    width: 96vw;
+    max-width: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(12px, 2.2vh, 24px);
+    margin: auto;
+}
+/* LOGO PANEL */
+
+.logo-panel {
+    width: min(75vw, 750px);
+    padding: 12px 25px;
+    background: rgba(15, 25, 48, 0.88);
+    border: 2px solid #ffcb05;
+    border-radius: 35px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+}
+
+.home-logo {
+    width: clamp(190px, 23vw, 300px);
+    max-width: none;
+    height: auto;
+    object-fit: contain;
+}
+
+/* SLOGAN PANEL */
+
+.slogan-panel {
+    width: min(90vw, 1200px);
+    padding: 12px 20px;
+    background: rgba(15, 25, 48, 0.82);
+    border-radius: 22px;
+    border: 1px solid rgba(255, 203, 5, 0.7);
+    text-align: center;
+}
+
+.slogan-panel h1 {
+    font-size: clamp(21px, 3vw, 32px);
+    margin: 5px 0 10px;
+}
+
+.slogan-panel p {
+    font-size: clamp(14px, 1.5vw, 18px);
+    margin: 5px 0;
+}
+
+/* GAME CATEGORY PANEL */
+
+.home-category {
+    width: min(75vw, 900px);
+    box-sizing: border-box;
+    margin: 0 auto;
+    padding: clamp(15px, 2vw, 25px);
+    gap: 14px;
+    border-radius: 30px;
+    background: rgba(15, 25, 48, 0.94);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+}
+
+.home-category h2 {
+    font-size: clamp(22px, 2.5vw, 30px);
+    margin: 5px 0 12px;
+}
+
+.home-category button {
+    width: 100%;
+    max-width: none;
+    min-height: 65px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: clamp(15px, 1.5vw, 19px);
+    border-radius: 14px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.home-category button span {
+    font-size: 12px;
+    font-weight: normal;
+}
+
+.home-category button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(255, 203, 5, 0.35);
+}
+
+/* SMALLER SCREENS */
+
+@media (max-width: 600px) {
+    body.home-page {
+        padding: 12px;
+    }
+
+    .home-container {
+        gap: 12px;
+    }
+
+    .logo-panel {
+        width: min(85vw, 380px);
+        padding: 8px 15px;
+    }
+
+    .home-logo {
+        width: clamp(180px, 55vw, 250px);
+    }
+
+    .slogan-panel {
+        width: 95%;
+        padding: 10px;
+    }
+
+    .home-category {
+        width: 95%;
+        padding: 16px;
+    }
+}
+
+
+/* PREVENT HOMEPAGE HORIZONTAL OVERFLOW */
+
+.home-page,
+.home-page * {
+    box-sizing: border-box;
+}
+
+.home-container {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+}
+
+.logo-panel,
+.slogan-panel,
+.home-category {
+    max-width: none;
+}
+
+.home-category {
+    width: min(100%, 520px);
+}
+
+/* HOMEPAGE FULL-WIDTH ZOOM ADJUSTMENT */
+
+.home-container {
+    width: 96vw;
+    max-width: none;
+    padding: 0;
+}
+
+.logo-panel,
+.slogan-panel,
+.home-category {
+    width: 100%;
+    max-width: none;
+}
+
+/* Keep the logo itself at a comfortable size */
+.home-logo {
+    width: clamp(190px, 23vw, 300px);
+    max-width: 100%;
+}
+
+/* Keep mobile layout comfortable */
+@media (max-width: 600px) {
+    .home-container {
+        width: 96vw;
+    }
+
+    .logo-panel,
+    .slogan-panel,
+    .home-category {
+        width: 100%;
+    }
+}
+
+body.home-page {
+    justify-content: flex-start;
+    padding-top: 20px;
+}
+
+.home-container {
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+/* MOBILE GAME LAYOUT */
+@media (max-width: 650px) {
+
+    .game-layout {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        gap: 15px;
+    }
+
+    .pokemon-box {
+        width: 90%;
+        max-width: 400px;
+    }
+
+    .guess-section {
+        width: 90%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+}
+
+/* MOBILE GAME PAGE LAYOUT */
+@media (max-width: 650px) {
+
+    /* Both game modes */
+    .game-layout {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        gap: 15px;
+    }
+
+    .pokemon-box {
+        width: 90%;
+        max-width: 400px;
+    }
+
+    .guess-section {
+        width: 90%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    /* Score information below Submit */
+    .score-page #progress,
+    .score-page #score {
+        text-align: center;
+        width: 100%;
+    }
+}
+
+.game-card {
+    width: 96%;
+    max-width: none;
+    margin: 20px auto;
+    padding: 20px;
+    border-radius: 30px;
+    box-sizing: border-box;
+
+    background: rgba(0, 0, 0, 0.65);
+    border: 3px solid gold;
+
+    box-shadow: 0 0 18px rgba(255, 215, 0, 0.3);
+}
+
+.score-info-box {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+    width: fit-content;
+    margin: 20px auto 0;
+    padding: 12px 25px;
+    border: 2px solid gold;
+    border-radius: 20px;
+    background: rgba(0, 0, 0, 0.65);
+    box-shadow: 0 0 12px rgba(255, 215, 0, 0.2);
+}
+
+.score-info-box p {
+    margin: 0;
+    font-weight: bold;
+    text-align: center;
 }
