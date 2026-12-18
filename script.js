@@ -94,7 +94,7 @@ function updateHearts() {
 function startTimer() {
     clearInterval(timerInterval);
 
-    timerValue = 10;
+    timerValue = 20;
 
     document.getElementById("timer").innerText =
         "Time: " + timerValue + "s";
@@ -147,6 +147,9 @@ function loadPokemon() {
     answered = false;
 
     startTimer();
+    setTimeout(() => {
+    document.getElementById("guessInput").focus();
+}, 100);
 }
 
 // Check answer
@@ -274,3 +277,94 @@ updateHearts();
 loadPokemon();
 
 console.log("PokeRaja Unlimited Mode loaded!");
+
+
+
+function spellingDistance(a, b) {
+    let matrix = [];
+
+    for (let i = 0; i <= a.length; i++) {
+        matrix[i] = [i];
+    }
+
+    for (let j = 0; j <= b.length; j++) {
+        matrix[0][j] = j;
+    }
+
+    for (let i = 1; i <= a.length; i++) {
+        for (let j = 1; j <= b.length; j++) {
+            let cost = a[i - 1] === b[j - 1] ? 0 : 1;
+
+            matrix[i][j] = Math.min(
+                matrix[i - 1][j] + 1,
+                matrix[i][j - 1] + 1,
+                matrix[i - 1][j - 1] + cost
+            );
+        }
+    }
+
+    return matrix[a.length][b.length];
+}
+
+function showSpellingHint() {
+    let guess = document.getElementById("guessInput")
+        .value.trim().toLowerCase();
+
+    let answer = selectedPokemon.toLowerCase();
+
+    let hint = document.getElementById("spellingHint");
+    let button = document.getElementById("hintButton");
+
+    if (
+        answered ||
+        guess.length < 3 ||
+        guess === answer ||
+        spellingDistance(guess, answer) > 2
+    ) {
+        hint.style.display = "none";
+        button.style.display = "none";
+        return;
+    }
+
+    document.getElementById("suggestedName").innerText =
+        selectedPokemon;
+
+    hint.style.display = "block";
+    button.style.display = "inline-block";
+}
+
+function useSpellingHint() {
+    document.getElementById("guessInput").value =
+        selectedPokemon;
+
+    document.getElementById("spellingHint").style.display = "none";
+    document.getElementById("hintButton").style.display = "none";
+
+    document.getElementById("guessInput").focus();
+}
+
+document.addEventListener("keydown", function(event) {
+    if (event.key !== "Enter") return;
+
+    const popup = document.getElementById("answerPopup");
+
+    if (popup.style.display === "flex") {
+        event.preventDefault();
+        document.getElementById("nextPokemonButton").click();
+        return;
+    }
+
+    const input = document.getElementById("guessInput");
+
+    if (document.activeElement === input) {
+        event.preventDefault();
+
+        const hintButton = document.getElementById("hintButton");
+
+        if (hintButton.style.display !== "none") {
+            useSpellingHint();
+        } else {
+            checkGuess();
+        }
+    }
+});
