@@ -2,29 +2,49 @@
 <!DOCTYPE html>
 <html>
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
     <meta name="google-site-verification" content="aIrwB7jvqsnVAUjBmh4Ia9xa2v_Fk4x3p0fJzYqpkFo" />
     <title>PokeRaja</title>
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
-    
-    <img src="logo/logo.png"
-         alt="PokeRaja Logo" width="280">
 
-    <p>How well do you know Pokémon?</p>
+<body class="home-page">
 
-    <div class="game-category">
-        <h2>SILHOUETTE</h2>
+    <main class="home-container">
 
-        <button onclick="playClickAndGo('game.html')">
-            UNLIMITED MODE
-        </button>
+        <!-- LOGO BOX -->
+        <div class="logo-panel">
+            <img src="logo/logo.png"
+                 alt="PokeRaja Logo"
+                 class="home-logo">
+        </div>
 
-        <button onclick="playClickAndGo('score.html')">
-            SCORE MODE
-        </button>
+        <!-- SLOGAN BOX -->
+        <div class="slogan-panel">
+            <h1>How well do you know Pokémon?</h1>
+            <p>Test your knowledge. Identify them all.
+               Become a Pokémon Master!</p>
+        </div>
 
-    </div>
+        <!-- GAME CATEGORY -->
+        <div class="game-category home-category">
+
+            <h2>SILHOUETTE CHALLENGE</h2>
+
+            <button onclick="playClickAndGo('game.html')">
+                UNLIMITED MODE
+                <span>Play without limits</span>
+            </button>
+
+            <button onclick="playClickAndGo('score.html')">
+                SCORE MODE
+                <span>10 Pokémon. Beat the challenge!</span>
+            </button>
+
+        </div>
+
+    </main>
 
     <script>
         const clickSound = new Audio("sounds/click.wav");
@@ -43,4 +63,5 @@
     </script>
 
 </body>
+
 </html>
