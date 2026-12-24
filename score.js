@@ -130,6 +130,48 @@ let timerInterval;
 
 let remainingPokemon = [...pokemon];
 
+
+// Preload Pokémon images
+function preloadPokemonImage(path) {
+    let image = new Image();
+    let extensions = ["jpg", "png"];
+    let index = 0;
+
+    image.onerror = function () {
+        index++;
+
+        if (index < extensions.length) {
+            image.src = path + "." + extensions[index];
+        }
+    };
+
+    image.src = path + "." + extensions[index];
+}
+
+// Preload current real image and upcoming silhouettes
+function preloadUpcomingPokemon() {
+
+    // Preload current Pokémon's real image
+    preloadPokemonImage(
+        "no-silhouette/real-" + pokemonNumber
+    );
+
+    // Preload up to 3 upcoming Pokémon silhouettes
+    for (let i = 0; i < Math.min(3, remainingPokemon.length); i++) {
+
+        let nextPokemon = remainingPokemon[i];
+
+        let nextNumber = String(
+            pokemon.indexOf(nextPokemon) + 1
+        ).padStart(3, "0");
+
+        preloadPokemonImage(
+            "silhouette/" + nextNumber
+        );
+    }
+}
+
+
 // Load JPG first, then PNG
 function loadImageWithFallback(image, path) {
     let extensions = ["jpg", "png"];
@@ -187,6 +229,8 @@ function loadPokemon() {
     let originalIndex = pokemon.indexOf(selectedPokemon);
 
     pokemonNumber = String(originalIndex + 1).padStart(3, "0");
+
+    preloadUpcomingPokemon();
 
     let pokemonImage = document.getElementById("pokemonImage");
 
