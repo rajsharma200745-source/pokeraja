@@ -130,6 +130,22 @@ let timerInterval;
 
 let remainingPokemon = [...pokemon];
 
+// Preload Pokémon images
+function preloadPokemonImages(number) {
+    let silhouette = new Image();
+    let real = new Image();
+
+    loadImageWithFallback(
+        silhouette,
+        "silhouette/" + number
+    );
+
+    loadImageWithFallback(
+        real,
+        "no-silhouette/real-" + number
+    );
+}
+
 // Load JPG first, then PNG
 function loadImageWithFallback(image, path) {
     let extensions = ["jpg", "png"];
